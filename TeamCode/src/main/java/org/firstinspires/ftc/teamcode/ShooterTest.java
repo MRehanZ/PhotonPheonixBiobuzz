@@ -44,6 +44,10 @@ import org.firstinspires.ftc.teamcode.subsystems.MecanumDrive;
 public class ShooterTest extends OpMode {
     private Limelight3A limelight;
 
+    double tx;
+    double ty;
+    double distanceInInches;
+
     private final MecanumDrive drive = new MecanumDrive();
     public static double targetRPM;
     public static double currentRPM;
@@ -93,12 +97,12 @@ public class ShooterTest extends OpMode {
     @Override
     public void init() {
 
-        KP = 0;
+        KP = 18.5;
         KI = 0.0;
-        KD = 0;
+        KD = 0.1;
         KF = 12.5;
 
-        targetRPM = 1175;
+        targetRPM = 1140;
 
         drive.init(hardwareMap, telemetry);
 
@@ -147,8 +151,8 @@ public class ShooterTest extends OpMode {
     @Override
     public void loop() {
 
-        if (gamepad1.dpadUpWasPressed()) targetRPM += 25;
-        if (gamepad1.dpadDownWasPressed()) targetRPM -= 25;
+        if (gamepad1.dpadUpWasPressed()) targetRPM += 20;
+        if (gamepad1.dpadDownWasPressed()) targetRPM -= 20;
 
         // sense driving controls for mecanum
         forward = -gamepad1.left_stick_y;
@@ -161,9 +165,6 @@ public class ShooterTest extends OpMode {
 
         LLResult result = limelight.getLatestResult();
         boolean hasTarget = result != null && result.isValid();
-        double tx = 0;
-        double ty = 0;
-        double distanceInInches = 4;
 
         if (hasTarget) {
             tx = result.getTx();
@@ -252,11 +253,12 @@ public class ShooterTest extends OpMode {
             launcher.setVelocity(targetRPM);
         } else {
             launcher.setVelocity(0);
+            windmillServo.setPower(0); // when we are not shooting, we want the flywheel and transfer servo to be off
             return; // skip the rest of the function
         }
 
         // Only feed once the launcher is up to speed.
-        if (launcher.getVelocity() > targetRPM - 50 && launcher.getVelocity() < targetRPM + 50) {
+        if (launcher.getVelocity() > targetRPM - 20 && launcher.getVelocity() < targetRPM + 20) {
             windmillServo.setPower(1);
             intakePower += 0.5;
         } else {

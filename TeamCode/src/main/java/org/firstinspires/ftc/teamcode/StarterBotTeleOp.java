@@ -44,9 +44,12 @@ import org.firstinspires.ftc.teamcode.subsystems.MecanumDrive;
 public class StarterBotTeleOp extends OpMode {
     private Limelight3A limelight;
 
+    double tx;
+    double ty;
+    double distanceInInches;
+
     private final MecanumDrive drive = new MecanumDrive();
     double targetRPM;
-    double distanceInInches;
     double error = 0;
     double goalX = 0;
     double forward, strafe, rotate;
@@ -145,7 +148,7 @@ public class StarterBotTeleOp extends OpMode {
 
 
         // TODO: Decide on a way to contorl fwd / rev on the intake
-        if (gamepad1.left_bumper) {
+        if (gamepad1.left_trigger > 0.5) {
             intakePower = 1;
         } else if (gamepad1.right_bumper) {
             intakePower = -1;
@@ -155,9 +158,6 @@ public class StarterBotTeleOp extends OpMode {
 
         LLResult result = limelight.getLatestResult();
         boolean hasTarget = result != null && result.isValid();
-        double tx = 0;
-        double ty = 0;
-        distanceInInches = 30;
 
         if (hasTarget) {
             tx = result.getTx();
@@ -180,7 +180,7 @@ public class StarterBotTeleOp extends OpMode {
         }
 
         // === Auto Align ===
-        if (gamepad1.left_trigger > 0.5) {
+        if (gamepad1.left_bumper) {
             if (hasTarget) {
                 // ===== LOCK-ON MODE =====
 
@@ -222,6 +222,11 @@ public class StarterBotTeleOp extends OpMode {
 
         // ============== ACTUATE SUBSYSTEMS ==================
 
+        // If the Limelight can't see the target, we can press dpad left to shoot from starter bot location
+        if (gamepad1.dpad_left) {
+            distanceInInches = 31;
+        }
+
         launch(gamepad1.right_trigger > 0.5); // if right trigger is down, shoot a ball
         drive.driveRobotOrientated(forward, strafe, rotate); // command mecanum motors to drive
 
@@ -250,18 +255,18 @@ public class StarterBotTeleOp extends OpMode {
             launcher.setVelocity(targetRPM);
         } else {
             launcher.setVelocity(0);
+            windmillServo.setPower(0); // when we are not shooting, we want the flywheel and transfer servo to be off
             return; // skip the rest of the function
         }
 
         // Only feed once the launcher is up to speed.
         if (distanceInInches <= 18) {
-            if (gamepad1.right_trigger > 0.5) {
-                windmillServo.setPower(0);
-                telemetry.addLine("TOO CLOSE");
-                gamepad1.rumbleBlips(3);
-            }
+            windmillServo.setPower(0);
+            telemetry.addLine("TOO CLOSE");
+            gamepad1.rumbleBlips(3);
+            return;
         }
-        else if (launcher.getVelocity() > targetRPM - 50 && launcher.getVelocity() < targetRPM + 50) {
+        else if (launcher.getVelocity() > targetRPM - 20 && launcher.getVelocity() < targetRPM + 20) {
             windmillServo.setPower(1);
             intakePower += 0.5;
         } else {
@@ -289,43 +294,21 @@ public class StarterBotTeleOp extends OpMode {
 
     public double getIdealRPM(double distanceInInches) {
 
-        //TODO: update this to be relevant for biobuzz - 24 nov
-        double d0 = 20, rpm0 = 1315;
-        double d1 = 28, rpm1 = 1300;
-        double d2 = 30, rpm2 = 1000;
-        double d3 = 35, rpm3 = 1350;
-        double d4 = 38, rpm4 = 1375;
-        double d5 = 40, rpm5 = 1400;
-        double d6 = 126, rpm6 = 1250.0;
+        double d0 = 20, rpm0 = 1100;
+        double d1 = 31, rpm1 = 1140;
+        double d2 = 37, rpm2 = 1200;
+        // double d3 = 40, rpm3 = 1240;
 
         double rpm;
 
-
-        // linear interpolate between 2 values
-        if (distanceInInches <= 18) {
-            rpm = 1300;
-            if (gamepad1.right_trigger > 0.5) {
-                windmillServo.setPower(0);
-                telemetry.addLine("TOO CLOSE");
-                gamepad1.rumbleBlips(3);
-            }
-        }
-        else if (distanceInInches <= d0)
+        if (distanceInInches <= d0)
             rpm = rpm0;
         else if (distanceInInches <= d1)
             rpm = rpm0 + ((rpm1 - rpm0) / (d1 - d0)) * (distanceInInches - d0);
         else if (distanceInInches <= d2)
             rpm = rpm1 + ((rpm2 - rpm1) / (d2 - d1)) * (distanceInInches - d1);
-        else if (distanceInInches <= d3)
-            rpm = rpm2 + ((rpm3 - rpm2) / (d3 - d2)) * (distanceInInches - d2);
-        else if (distanceInInches <= d4)
-            rpm = rpm3 + ((rpm4 - rpm3) / (d4 - d3)) * (distanceInInches - d3);
-        else if (distanceInInches <= d5)
-            rpm = rpm4 + ((rpm5 - rpm4) / (d5 - d4)) * (distanceInInches - d4);
-        else if (distanceInInches <= d6)
-            rpm = rpm5 + ((rpm6 - rpm5) / (d6 - d5)) * (distanceInInches - d5);
         else
-            rpm = rpm6;
+            rpm = rpm2;
         return rpm;
     }
 }
