@@ -201,14 +201,14 @@ public class Auto extends OpMode {   // Class extends OpMode (NOT linear)
 */
                     case AUTO_AIM:
 
-                        telemetry.addLine("Auto Aim");
+                        //telemetry.addLine("Auto Aim");
 
                         boolean hasTarget = limelight.getLatestResult().isValid();
                         double tx = 0;
 
                         if (hasTarget) {
 
-                            telemetry.addLine("Inside hasTarget");
+                            //telemetry.addLine("Inside hasTarget");
 
                             tx = limelight.getLatestResult().getTx();
                             error = tx - goalX;
@@ -216,13 +216,13 @@ public class Auto extends OpMode {   // Class extends OpMode (NOT linear)
                             // ===== LOCK-ON MODE =====
                             if (Math.abs(error) < angleTolerance) {
 
-                                telemetry.addLine("Inside Range");
+                                //telemetry.addLine("Inside Range");
 
                                 rotate = 0;
                                 mecanumDrive(0, 0, rotate);
                                 autoState = AutonomousState.LAUNCH;
                             } else {
-                                telemetry.addLine("Outside Range");
+                                //telemetry.addLine("Outside Range");
 
                                 double pTerm = error * kp;
                                 curTime = getRuntime();

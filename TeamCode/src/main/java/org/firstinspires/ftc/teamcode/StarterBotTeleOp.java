@@ -63,7 +63,7 @@ public class StarterBotTeleOp extends OpMode {
     final double CAMERA_MOUNT_ANGLE = 60;
 
     // Launcher velocity PIDF gains. Must be non-zero or the launcher won't spin.
-    public static double KP = 20;
+    public static double KP = 40;
     public static double KI = 0.0;
     public static double KD = 0.1;
     public static double KF = 12.5;
@@ -292,7 +292,7 @@ public class StarterBotTeleOp extends OpMode {
         //TODO: update this to be relevant for biobuzz - 24 nov
         double d0 = 20, rpm0 = 1315;
         double d1 = 28, rpm1 = 1300;
-        double d2 = 30, rpm2 = 1285;
+        double d2 = 30, rpm2 = 1000;
         double d3 = 35, rpm3 = 1350;
         double d4 = 38, rpm4 = 1375;
         double d5 = 40, rpm5 = 1400;

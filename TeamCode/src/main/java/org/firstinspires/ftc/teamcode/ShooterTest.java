@@ -45,7 +45,8 @@ public class ShooterTest extends OpMode {
     private Limelight3A limelight;
 
     private final MecanumDrive drive = new MecanumDrive();
-    public static double targetRPM = 1250;
+    public static double targetRPM;
+    public static double currentRPM;
 
     double error = 0;
     double goalX = 0;
@@ -63,10 +64,10 @@ public class ShooterTest extends OpMode {
     final double CAMERA_MOUNT_ANGLE = 60;
 
     // Launcher velocity PIDF gains. Must be non-zero or the launcher won't spin.
-    public static double KP = 20;
-    public static double KI = 0.0;
-    public static double KD = 0.1;
-    public static double KF = 12.5;
+    public static double KP;
+    public static double KI;
+    public static double KD;
+    public static double KF;
 
     FtcDashboard dashboard = FtcDashboard.getInstance();
     org.firstinspires.ftc.robotcore.external.Telemetry dashboardTelemetry = dashboard.getTelemetry();
@@ -91,6 +92,13 @@ public class ShooterTest extends OpMode {
 
     @Override
     public void init() {
+
+        KP = 0;
+        KI = 0.0;
+        KD = 0;
+        KF = 12.5;
+
+        targetRPM = 1175;
 
         drive.init(hardwareMap, telemetry);
 
@@ -255,9 +263,11 @@ public class ShooterTest extends OpMode {
             windmillServo.setPower(0);
         }
 
-        dashboardTelemetry.addData("Launcher vel", "%.0f / %.0f", launcher.getVelocity(), targetRPM);
+        currentRPM = launcher.getVelocity();
+
+        dashboardTelemetry.addData("Launcher vel", "%.0f / %.0f", currentRPM, targetRPM);
         dashboardTelemetry.addData("Target Velo", targetRPM);
-        dashboardTelemetry.addData("Current Velo", launcher.getVelocity());
+        dashboardTelemetry.addData("Current Velo", currentRPM);
         dashboardTelemetry.addData("KP", KP);
         dashboardTelemetry.addData("KI", KI);
         dashboardTelemetry.addData("KD", KD);
