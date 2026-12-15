@@ -39,8 +39,11 @@ import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.subsystems.MecanumDrive;
 
-@Config("LauncherTuning")
-@TeleOp(name = "Mec BioBuzz StarterBot Teleop", group = "StarterBot")
+import com.qualcomm.robotcore.hardware.CRServoImplEx;
+import com.qualcomm.robotcore.hardware.PwmControl;
+
+@Config("TeleOp")
+@TeleOp(name = "Teleop", group = "StarterBot")
 public class StarterBotTeleOp extends OpMode {
     private Limelight3A limelight;
 
@@ -66,7 +69,7 @@ public class StarterBotTeleOp extends OpMode {
     final double CAMERA_MOUNT_ANGLE = 60;
 
     // Launcher velocity PIDF gains. Must be non-zero or the launcher won't spin.
-    public static double KP = 40;
+    public static double KP = 60;
     public static double KI = 0.0;
     public static double KD = 0.1;
     public static double KF = 12.5;
@@ -80,8 +83,7 @@ public class StarterBotTeleOp extends OpMode {
     private DcMotor intake = null;
     //private CRServo leftIntakeServo = null;
     //private CRServo rightIntakeServo = null;
-    private CRServo windmillServo = null;
-
+    private CRServoImplEx windmillServo = null;
     /*
      * Launcher velocities in encoder ticks per second (28 ticks/rev).
      * The windmill (transfer) only runs once the launcher is above MIN.
@@ -97,28 +99,40 @@ public class StarterBotTeleOp extends OpMode {
 
         drive.init(hardwareMap, telemetry);
 
-        limelight = hardwareMap.get(Limelight3A.class, "Limelight");
+        limelight = hardwareMap.get(
+                Limelight3A.class, "Limelight");
 
-        intake = hardwareMap.get(DcMotor.class, "intake");
-        launcher = hardwareMap.get(DcMotorEx.class, "launcher");
-        windmillServo = hardwareMap.get(CRServo.class, "transfer");
-        //leftIntakeServo = hardwareMap.get(CRServo.class, "left_flower");
-        //rightIntakeServo = hardwareMap.get(CRServo.class, "right_flower");
+        intake = hardwareMap.get(
+                DcMotor.class, "intake");
+
+        launcher = hardwareMap.get(
+                DcMotorEx.class, "launcher");
+
+        // Initialize Axon MAX MK2
+        windmillServo = hardwareMap.get(
+                CRServoImplEx.class, "transfer");
+
+        windmillServo.setPwmRange(
+                new PwmControl.PwmRange(1050, 1950));
+
+        windmillServo.setDirection(
+                DcMotorSimple.Direction.FORWARD);
+
+        windmillServo.setPower(0.0);
 
         intake.setZeroPowerBehavior(BRAKE);
 
-        launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
+        launcher.setMode(
+                DcMotor.RunMode.RUN_USING_ENCODER);
+
+        launcher.setPIDFCoefficients(
+                DcMotor.RunMode.RUN_USING_ENCODER,
                 new PIDFCoefficients(KP, KI, KD, KF));
 
-        //leftIntakeServo.setPower(0);
-        //rightIntakeServo.setPower(0);
-        windmillServo.setPower(0);
-
-        //rightIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
-        windmillServo.setDirection(DcMotorSimple.Direction.REVERSE);
-
+        telemetry.addData("Axon Servo", "Initialized");
+        telemetry.addData("PWM Range", "1050-1950");
         telemetry.addData("Status", "Initialized");
+        telemetry.update();
     }
 
     @Override
@@ -266,7 +280,8 @@ public class StarterBotTeleOp extends OpMode {
             gamepad1.rumbleBlips(3);
             return;
         }
-        else if (launcher.getVelocity() > targetRPM - 20 && launcher.getVelocity() < targetRPM + 20) {
+        else if (launcher.getVelocity() > targetRPM - 40
+                && launcher.getVelocity() < targetRPM + 80) {
             windmillServo.setPower(1);
             intakePower += 0.5;
         } else {

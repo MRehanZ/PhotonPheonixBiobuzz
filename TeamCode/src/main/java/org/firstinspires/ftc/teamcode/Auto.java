@@ -15,6 +15,7 @@ import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
+import java.lang.annotation.Target;
 
 
 @Autonomous(name="Auto", group="StarterBot")  // Registers this as an autonomous program
@@ -68,6 +69,8 @@ public class Auto extends OpMode {   // Class extends OpMode (NOT linear)
         NEXT_FORWARD,
         STRAFE_RIGHT_AFTER_LAUNCH,
         PARK,
+        BACK_AFTER_PARK,
+        FINAL_PARK,
         COMPLETE
     }
     private AutonomousState autoState;
@@ -77,7 +80,7 @@ public class Auto extends OpMode {   // Class extends OpMode (NOT linear)
     private int driveRightTarget = 0;      // Target encoder ticks for right wheels
 
     // Launcher speed target in RPM
-    double TARGET_RPM = 1250;       // Desired launcher velocity
+    double TARGET_RPM = 1150;       // Desired launcher velocity
     final double SPEED_TOLERANCE = 0.02;  // ±2% tolerance
 
     @Override
@@ -116,6 +119,8 @@ public class Auto extends OpMode {   // Class extends OpMode (NOT linear)
         launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER); // Launcher uses velocity control
         transfer.setPower(0);
         launcher.setPower(0);    // Launcher stopped
+
+        launcher.setVelocityPIDFCoefficients(40, 0, 0.1, 12.5);
 
         telemetry.addData("Status", "Initialized Simplified Yellow Jacket version"); // Telemetry feedback
     }
@@ -188,7 +193,6 @@ public class Auto extends OpMode {   // Class extends OpMode (NOT linear)
         telemetry.addData("Shots left", shotsToFire);               // Show remaining shots
 
         if (codeToRun == "Red Tipped Down" || codeToRun == "Blue Tipped Down") {
-            if (delayTimer.seconds() >= 14) {
                 switch (autoState) {   // Main autonomous state machine
 /*
                 case MOVE_FORWARD:
@@ -205,8 +209,6 @@ public class Auto extends OpMode {   // Class extends OpMode (NOT linear)
 
                         boolean hasTarget = limelight.getLatestResult().isValid();
                         double tx = 0;
-
-                        if (hasTarget) {
 
                             //telemetry.addLine("Inside hasTarget");
 
@@ -234,9 +236,6 @@ public class Auto extends OpMode {   // Class extends OpMode (NOT linear)
                                 mecanumDrive(0, 0, rotate);
                                 autoState = AutonomousState.AUTO_AIM;
                             }
-                        } else {
-                            telemetry.addLine("Can't see the tag");
-                        }
                         break;
 
                     case TURN:
@@ -261,7 +260,7 @@ public class Auto extends OpMode {   // Class extends OpMode (NOT linear)
                         break;
 
                     case NEXT_FORWARD:
-                        if (!driveActive) startDriveStraight(-13, DRIVE_SPEED);
+                        if (!driveActive) startDriveStraight(-15, DRIVE_SPEED);
                         if (isDriveComplete()) {
                             driveActive = false;
                             autoState = AutonomousState.STRAFE_RIGHT_AFTER_LAUNCH;
@@ -269,12 +268,32 @@ public class Auto extends OpMode {   // Class extends OpMode (NOT linear)
                         break;
 
                     case STRAFE_RIGHT_AFTER_LAUNCH:
-                        if (!driveActive) strafeRightInches(-45, 0.6);
+                        if (!driveActive) strafeRightInches(-46.5, 0.6);
                         if (isDriveComplete()) {
                             driveActive = false;
-                            autoState = AutonomousState.COMPLETE;
+                            autoState = AutonomousState.BACK_AFTER_PARK;
                         }
                         break;
+
+                    case BACK_AFTER_PARK:
+                        if (!driveActive) startDriveStraight(15, DRIVE_SPEED);
+                        if (isDriveComplete()) {
+                            driveActive = false;
+                            delayTimer.reset();   // start the 5 s wait once
+                            autoState = AutonomousState.FINAL_PARK;
+                        }
+                        break;
+
+                    case FINAL_PARK:
+                        if (delayTimer.seconds() >= 5) {
+                            if (!driveActive) startDriveStraight(-15, DRIVE_SPEED);
+                            if (isDriveComplete()) {
+                                driveActive = false;
+                                autoState = AutonomousState.COMPLETE;
+                            }
+                        }
+                        break;
+
 
                     case COMPLETE:
                         stopAllDrive();
@@ -282,7 +301,6 @@ public class Auto extends OpMode {   // Class extends OpMode (NOT linear)
                         transfer.setPower(0);
                         break;
                 }
-            }
         }  else if (codeToRun == "Red Tipped Up" || codeToRun == "Blue Tipped Up") {
             switch (autoState) {   // Main autonomous state machine
 /*
@@ -364,7 +382,7 @@ public class Auto extends OpMode {   // Class extends OpMode (NOT linear)
                     break;
 
                 case STRAFE_RIGHT_AFTER_LAUNCH:
-                    if (!driveActive) strafeRightInches(40, 0.6);
+                    if (!driveActive) strafeRightInches(37, 0.6);
                     if (isDriveComplete()) {
                         driveActive = false;
                         autoState = AutonomousState.PARK;
@@ -372,7 +390,7 @@ public class Auto extends OpMode {   // Class extends OpMode (NOT linear)
                     break;
 
                 case PARK:
-                    if (!driveActive) startDriveStraight(-75, DRIVE_SPEED);
+                    if (!driveActive) startDriveStraight(-73, DRIVE_SPEED);
                     if (isDriveComplete()) {
                         autoState = AutonomousState.COMPLETE;
                     }
