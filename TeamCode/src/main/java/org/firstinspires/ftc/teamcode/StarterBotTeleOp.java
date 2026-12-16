@@ -277,7 +277,7 @@ public class StarterBotTeleOp extends OpMode {
         if (distanceInInches <= 18) {
             windmillServo.setPower(0);
             telemetry.addLine("TOO CLOSE");
-            gamepad1.rumbleBlips(3);
+            gamepad1.rumble(100);
             return;
         }
         else if (launcher.getVelocity() > targetRPM - 40
