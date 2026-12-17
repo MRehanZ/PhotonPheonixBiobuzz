@@ -15,6 +15,7 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
@@ -23,40 +24,45 @@ public class PracticeAuto extends LinearOpMode {
 
     private Follower follower;
 
+    ElapsedTime delay = new ElapsedTime();
+
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     private final Pose start = poseFactory.of(56, 8, -90);
-    private final Pose path1 = poseFactory.of(56, 12.1465, -90);
-    private final Pose point2 = poseFactory.of(7.6311, 8.1889, 180);
-    private final Pose point3 = poseFactory.of(17.2036, 17.0669, 180);
-    private final Pose point4 = poseFactory.of(20.4018, 126.7075, 130);
-    private final Pose point4Control1 = poseFactory.of(34.8689, 70.2861, 0);
-    private final Pose point5Start = poseFactory.of(20.4018, 126.7075, -50);
-    private final Pose point5 = poseFactory.of(46.5918, 125.1458, 90);
+    private final Pose point1 = poseFactory.of(56.0547, 7.6429, -90);
+    private final Pose path1 = poseFactory.of(56, 13.4202, -90);
+    private final Pose point3Start = poseFactory.of(56, 13.4202, -90);
+    private final Pose point3 = poseFactory.of(7.6311, 8.1889, 180);
+    private final Pose point4Start = poseFactory.of(7.6311, 8.1889, 180);
+    private final Pose point4 = poseFactory.of(47.1478, 123.5282, 105);
+    private final Pose point4Control1 = poseFactory.of(22.9422, 83.3708, 0);
+    private final Pose point5Start = poseFactory.of(47.1478, 123.5282, 105);
+    private final Pose point5 = poseFactory.of(47.2556, 123.1542, 90);
     private final Pose point6 = poseFactory.of(46.6673, 127.4683, 90);
     private final Pose point7Start = poseFactory.of(46.6673, 127.4683, 90);
-    private final Pose point7 = poseFactory.of(29.7062, 121.5746, 139);
-    private final Pose point8Start = poseFactory.of(29.7062, 121.5746, 90);
+    private final Pose point7 = poseFactory.of(46.7279, 123.3115, 105);
+    private final Pose point8Start = poseFactory.of(46.7279, 123.3115, 105);
     private final Pose point8 = poseFactory.of(20.4534, 46.0746, 180);
+    private final Pose point8Control1 = poseFactory.of(9.0256, 78.2259, 0);
     private final Pose point9 = poseFactory.of(13.0881, 46.4174, 180);
     private final Pose point10Start = poseFactory.of(13.0881, 46.4174, 180);
-    private final Pose point10 = poseFactory.of(20.9247, 126.7242, 130);
-    private final Pose point11 = poseFactory.of(13.1529, 94.9272, 130);
+    private final Pose point10 = poseFactory.of(18.7246, 11.5094, -140);
+    private final Pose point11 = poseFactory.of(11.7634, 90.8744, -140);
     private final Pose point11Control1 = poseFactory.of(43.2822, 43.5991, 0);
 
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                follow(follower, path1()),
-                follow(follower, path2()),
-                follow(follower, path3()),
-                follow(follower, path4()),
+                follow(follower, path1()),   waitMs(3000),
+                follow(follower, path1_2()),
+                follow(follower, path3()),   waitMs(500),
+                follow(follower, path4()),   waitMs(3000),
                 follow(follower, path5()),
-                follow(follower, path6()),
-                follow(follower, path7()),
+                follow(follower, path6()),   waitMs(1250),
+                follow(follower, path7()),   waitMs(3000),
                 follow(follower, path8()),
-                follow(follower, path9()),
-                follow(follower, path10()),
+                follow(follower, path9()),   waitMs(1250),
+                follow(follower, path10()),  waitMs(3000),
                 follow(follower, path11())
         );
     }
@@ -89,19 +95,19 @@ public class PracticeAuto extends LinearOpMode {
     }
 
     public Path path1() {
-        return Paths.line(start, path1).constant(path1);
+        return Paths.line(start, point1).constant(point1);
     }
 
-    public Path path2() {
-        return Paths.line(path1, point2).constant(point2);
+    public Path path1_2() {
+        return Paths.line(point1, path1).constant(path1);
     }
 
     public Path path3() {
-        return Paths.line(point2, point3).constant(point3);
+        return Paths.line(point3Start, point3).linear(point3Start, point3);
     }
 
     public Path path4() {
-        return Paths.curve(point3, point4Control1, point4).constant(point4);
+        return Paths.curve(point4Start, point4Control1, point4).linear(point4Start, point4);
     }
 
     public Path path5() {
@@ -117,7 +123,7 @@ public class PracticeAuto extends LinearOpMode {
     }
 
     public Path path8() {
-        return Paths.line(point8Start, point8).linear(point8Start, point8);
+        return Paths.curve(point8Start, point8Control1, point8).linear(point8Start, point8);
     }
 
     public Path path9() {
