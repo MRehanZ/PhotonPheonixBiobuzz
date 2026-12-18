@@ -1,25 +1,3 @@
-/*   MIT License
- *   Copyright (c) [2026] [Base 10 Assets, LLC]
- *
- *   Permission is hereby granted, free of charge, to any person obtaining a copy
- *   of this software and associated documentation files (the "Software"), to deal
- *   in the Software without restriction, including without limitation the rights
- *   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- *   copies of the Software, and to permit persons to whom the Software is
- *   furnished to do so, subject to the following conditions:
-
- *   The above copyright notice and this permission notice shall be included in all
- *   copies or substantial portions of the Software.
-
- *   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- *   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- *   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- *   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- *   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- *   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- *   SOFTWARE.
- */
-
 package org.firstinspires.ftc.teamcode;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
@@ -30,13 +8,13 @@ import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.Range;
 
+import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.MecanumDrive;
 
 import com.qualcomm.robotcore.hardware.CRServoImplEx;
@@ -52,6 +30,7 @@ public class StarterBotTeleOp extends OpMode {
     double distanceInInches;
 
     private final MecanumDrive drive = new MecanumDrive();
+    private final Intake intake = new Intake();
     double targetRPM;
     double error = 0;
     double goalX = 0;
@@ -80,7 +59,6 @@ public class StarterBotTeleOp extends OpMode {
     // Declare OpMode members.
 
     private DcMotorEx launcher = null;
-    private DcMotor intake = null;
     //private CRServo leftIntakeServo = null;
     //private CRServo rightIntakeServo = null;
     private CRServoImplEx windmillServo = null;
@@ -89,21 +67,15 @@ public class StarterBotTeleOp extends OpMode {
      * The windmill (transfer) only runs once the launcher is above MIN.
      */
 
-    double intakePower;
-
-    boolean flywheelActived = false;
-
 
     @Override
     public void init() {
 
         drive.init(hardwareMap, telemetry);
+        intake.init(hardwareMap, telemetry);
 
         limelight = hardwareMap.get(
                 Limelight3A.class, "Limelight");
-
-        intake = hardwareMap.get(
-                DcMotor.class, "intake");
 
         launcher = hardwareMap.get(
                 DcMotorEx.class, "launcher");
@@ -119,8 +91,6 @@ public class StarterBotTeleOp extends OpMode {
                 DcMotorSimple.Direction.FORWARD);
 
         windmillServo.setPower(0.0);
-
-        intake.setZeroPowerBehavior(BRAKE);
 
         launcher.setMode(
                 DcMotor.RunMode.RUN_USING_ENCODER);
@@ -163,11 +133,11 @@ public class StarterBotTeleOp extends OpMode {
 
         // TODO: Decide on a way to contorl fwd / rev on the intake
         if (gamepad1.left_trigger > 0.5) {
-            intakePower = 1;
-        } else if (gamepad1.right_bumper) {
-            intakePower = -1;
+            intake.intakePower = 1;
+        } else if (gamepad1.right_bumper) { // reverse intake (unjam)
+            intake.intakePower = -1;
         } else {
-            intakePower = 0;
+            intake.intakePower = 0;
         }
 
         LLResult result = limelight.getLatestResult();
@@ -221,18 +191,6 @@ public class StarterBotTeleOp extends OpMode {
 
         targetRPM = getIdealRPM(distanceInInches);
 
-        if (gamepad1.y) flywheelActived = true;
-        if (gamepad1.b) flywheelActived = false;
-
-        if (flywheelActived) {
-            if (gamepad1.right_bumper) {
-                targetRPM = 1800;
-            }
-            launcher.setVelocity(targetRPM);
-        } else {
-            launcher.setVelocity(0);
-        }
-
 
         // ============== ACTUATE SUBSYSTEMS ==================
 
@@ -244,8 +202,7 @@ public class StarterBotTeleOp extends OpMode {
         launch(gamepad1.right_trigger > 0.5); // if right trigger is down, shoot a ball
         drive.driveRobotOrientated(forward, strafe, rotate); // command mecanum motors to drive
 
-        // TODO: figure out how to control your intake
-        intake.setPower(intakePower);
+        intake.runIntake(); // send intakePower to the motor (after launch() so the feed boost is included)
 
         // ============== TELEMETRY ==================
         telemetry.addData("Has Target", hasTarget);
@@ -254,6 +211,7 @@ public class StarterBotTeleOp extends OpMode {
         telemetry.addData("Distance (in)", distanceInInches);
         telemetry.addData("Target RPM", targetRPM);
         telemetry.addData("Goal X", goalX);
+        telemetry.addData("Intake power", intake.intakePower);
         telemetry.addData("Triggers", "left (%.2f), right (%.2f)", gamepad1.left_trigger, gamepad1.right_trigger);
     }
 
@@ -283,7 +241,7 @@ public class StarterBotTeleOp extends OpMode {
         else if (launcher.getVelocity() > targetRPM - 40
                 && launcher.getVelocity() < targetRPM + 80) {
             windmillServo.setPower(1);
-            intakePower += 0.5;
+            intake.intakePower += 0.5;
         } else {
             windmillServo.setPower(0);
         }

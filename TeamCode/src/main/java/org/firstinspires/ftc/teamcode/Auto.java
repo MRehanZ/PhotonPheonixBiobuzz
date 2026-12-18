@@ -15,9 +15,6 @@ import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
-import java.lang.annotation.Target;
-
-
 @Autonomous(name="Auto", group="StarterBot")  // Registers this as an autonomous program
 public class Auto extends OpMode {   // Class extends OpMode (NOT linear)
 

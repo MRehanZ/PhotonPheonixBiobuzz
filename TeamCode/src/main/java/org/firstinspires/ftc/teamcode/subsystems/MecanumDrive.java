@@ -8,9 +8,6 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class MecanumDrive {
-    // resuse mecanum drive methods & needs across other classes!
-
-    // declare all variables in our class.
 
     private DcMotor leftFrontDrive, leftBackDrive, rightFrontDrive, rightBackDrive;
     private double leftFrontPower, rightFrontPower, leftBackPower, rightBackPower;
